@@ -29,8 +29,16 @@ type Reel = {
 
 const PREVIEW_START_SECONDS = 3;
 
+/* THUMBNAIL PATH */
+
+function getPoster(src: string) {
+  return src
+    .replace("/videos/", "/posters/")
+    .replace(/\.mp4$/, ".webp");
+}
+
 /* =====================================================
-   COMPLETE VIDEO LIBRARY — ADD NEW VIDEOS HERE
+   COMPLETE VIDEO LIBRARY
    ===================================================== */
 
 const allReels: Reel[] = [
@@ -114,15 +122,13 @@ const allReels: Reel[] = [
   },
 ];
 
-/* Choose five IDs for the top featured carousel. */
+/* FEATURED VIDEO SELECTION */
 
 const featuredReelIds = ["01", "03", "04", "05", "12"];
 
 const featuredReels = featuredReelIds
   .map((id) => allReels.find((reel) => reel.id === id))
   .filter((reel): reel is Reel => reel !== undefined);
-
-/* Every video also appears in the lower portfolio. */
 
 const portfolioReels = allReels;
 
@@ -145,8 +151,7 @@ function getPositionClass(slot: number) {
 
 /* =====================================================
    FEATURED FIVE-CARD CAROUSEL
-   All five videos play simultaneously.
-   Forward and backward navigation are functional.
+   ALL FIVE VIDEOS PLAY SIMULTANEOUSLY
    ===================================================== */
 
 type HeroReelCarouselProps = {
@@ -173,7 +178,7 @@ export function HeroReelCarousel({
       video.muted = index !== activeIndex || muted;
 
       video.play()?.catch(() => {
-        // A browser may block autoplay under its media policies.
+        // Browser autoplay policy.
       });
     });
 
@@ -196,15 +201,16 @@ export function HeroReelCarousel({
     <section className={styles.heroCarousel}>
       <div className={styles.carouselHeading}>
         <div>
-          <p className={styles.eyebrow}>01 / FEATURED REELS</p>
+          <p className={styles.eyebrow}>
+            01 / FEATURED REELS
+          </p>
+
           <h2>
             YOUR MOMENTS.
             <br />
             <span>IN MOTION.</span>
           </h2>
         </div>
-
-        {/* WORKING BACKWARD AND FORWARD BUTTONS */}
 
         <div
           className={styles.carouselControls}
@@ -252,6 +258,7 @@ export function HeroReelCarousel({
                 }}
                 className={styles.fanVideo}
                 src={reel.src}
+                poster={getPoster(reel.src)}
                 autoPlay
                 muted
                 loop
@@ -261,10 +268,7 @@ export function HeroReelCarousel({
 
               <div className={styles.fanGradient} />
 
-              <div className={styles.fanTopLabel}>
-                <span>{reel.id}</span>
-                <span className={styles.redDot} />
-              </div>
+              
 
               <div className={styles.fanInfo}>
                 <span>{reel.category}</span>
@@ -289,7 +293,9 @@ export function HeroReelCarousel({
                     <Volume2 size={17} />
                   )}
 
-                  <span>{muted ? "MUTED" : "SOUND ON"}</span>
+                  <span>
+                    {muted ? "MUTED" : "SOUND ON"}
+                  </span>
                 </button>
               )}
             </article>
@@ -312,14 +318,18 @@ export function HeroReelCarousel({
           {muted ? "UNMUTE AUDIO" : "MUTE AUDIO"}
         </button>
 
-<a
-  href="#packages"
-  className={`${styles.actionPill} ${styles.darkPill}`}
->
-  <MessageCircle size={16} /> BOOK A SHOOT
-</a>
+        <a
+          href="#packages"
+          className={`${styles.actionPill} ${styles.darkPill}`}
+        >
+          <MessageCircle size={16} />
+          BOOK A SHOOT
+        </a>
 
-        <a href="#projects" className={styles.actionPill}>
+        <a
+          href="#projects"
+          className={styles.actionPill}
+        >
           <Video size={16} />
           ALL VIDEO PROJECTS
         </a>
@@ -330,14 +340,16 @@ export function HeroReelCarousel({
 
 /* =====================================================
    LOWER MARQUEE VIDEO CARD
-   Automatically plays muted from 3 seconds while visible.
+   ORIGINAL PLAYBACK BEHAVIOUR
    ===================================================== */
 
 type MarqueeVideoCardProps = {
   reel: Reel;
 };
 
-function MarqueeVideoCard({ reel }: MarqueeVideoCardProps) {
+function MarqueeVideoCard({
+  reel,
+}: MarqueeVideoCardProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isVisibleRef = useRef(false);
   const isPlayingRef = useRef(false);
@@ -347,7 +359,12 @@ function MarqueeVideoCard({ reel }: MarqueeVideoCardProps) {
     const video = videoRef.current;
 
     if (!video || !isVisibleRef.current) return;
-    if (isPlayingRef.current || isStartingRef.current) return;
+
+    if (
+      isPlayingRef.current ||
+      isStartingRef.current
+    ) return;
+
     if (video.readyState < 1) return;
 
     isStartingRef.current = true;
@@ -375,8 +392,15 @@ function MarqueeVideoCard({ reel }: MarqueeVideoCardProps) {
         });
     };
 
-    if (Math.abs(video.currentTime - targetTime) > 0.15) {
-      video.addEventListener("seeked", playNow, { once: true });
+    if (
+      Math.abs(video.currentTime - targetTime) > 0.15
+    ) {
+      video.addEventListener(
+        "seeked",
+        playNow,
+        { once: true }
+      );
+
       video.currentTime = targetTime;
     } else {
       playNow();
@@ -385,28 +409,34 @@ function MarqueeVideoCard({ reel }: MarqueeVideoCardProps) {
 
   useEffect(() => {
     const video = videoRef.current;
+
     if (!video) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           const visible = entry.isIntersecting;
+
           isVisibleRef.current = visible;
 
           if (visible) {
-            if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+            if (
+              video.networkState ===
+              HTMLMediaElement.NETWORK_EMPTY
+            ) {
               video.load();
             }
 
             startVideo();
           } else {
             video.pause();
+
             isPlayingRef.current = false;
             isStartingRef.current = false;
           }
         });
       },
-      { threshold: 0.15 },
+      { threshold: 0.15 }
     );
 
     observer.observe(video);
@@ -432,6 +462,7 @@ function MarqueeVideoCard({ reel }: MarqueeVideoCardProps) {
         ref={videoRef}
         className={styles.marqueeVideo}
         src={reel.src}
+        poster={getPoster(reel.src)}
         muted
         playsInline
         preload="metadata"
@@ -451,7 +482,8 @@ function MarqueeVideoCard({ reel }: MarqueeVideoCardProps) {
 }
 
 /* =====================================================
-   INFINITE MARQUEE — NEVER PAUSES ON HOVER
+   INFINITE MARQUEE
+   ORIGINAL ANIMATION AND SCROLLING
    ===================================================== */
 
 type MarqueeRowProps = {
@@ -459,11 +491,17 @@ type MarqueeRowProps = {
   direction: "left" | "right";
 };
 
-function MarqueeRow({ reels, direction }: MarqueeRowProps) {
+function MarqueeRow({
+  reels,
+  direction,
+}: MarqueeRowProps) {
   const [copies, setCopies] = useState(4);
 
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const groupRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef =
+    useRef<HTMLDivElement | null>(null);
+
+  const groupRef =
+    useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -473,23 +511,29 @@ function MarqueeRow({ reels, direction }: MarqueeRowProps) {
 
     const updateCopies = () => {
       const viewportWidth = viewport.clientWidth;
-      const groupWidth = group.getBoundingClientRect().width;
+
+      const groupWidth =
+        group.getBoundingClientRect().width;
 
       if (groupWidth <= 0) return;
 
       const requiredCopies = Math.max(
         2,
-        Math.ceil(viewportWidth / groupWidth) + 1,
+        Math.ceil(viewportWidth / groupWidth) + 1
       );
 
       setCopies((current) =>
-        current === requiredCopies ? current : requiredCopies,
+        current === requiredCopies
+          ? current
+          : requiredCopies
       );
     };
 
     updateCopies();
 
-    const observer = new ResizeObserver(updateCopies);
+    const observer = new ResizeObserver(
+      updateCopies
+    );
 
     observer.observe(viewport);
     observer.observe(group);
@@ -505,7 +549,10 @@ function MarqueeRow({ reels, direction }: MarqueeRowProps) {
   } as CSSProperties;
 
   return (
-    <div className={styles.marqueeViewport} ref={viewportRef}>
+    <div
+      className={styles.marqueeViewport}
+      ref={viewportRef}
+    >
       <div
         className={`${styles.marqueeTrack} ${
           direction === "left"
@@ -514,30 +561,41 @@ function MarqueeRow({ reels, direction }: MarqueeRowProps) {
         }`}
         style={trackStyle}
       >
-        {Array.from({ length: copies }).map((_, copy) => (
-          <div
-            className={styles.marqueeGroup}
-            key={copy}
-            ref={copy === 0 ? groupRef : undefined}
-          >
-            {reels.map((reel) => (
-              <MarqueeVideoCard
-                key={`${copy}-${reel.id}`}
-                reel={reel}
-              />
-            ))}
-          </div>
-        ))}
+        {Array.from({ length: copies }).map(
+          (_, copy) => (
+            <div
+              className={styles.marqueeGroup}
+              key={copy}
+              ref={
+                copy === 0
+                  ? groupRef
+                  : undefined
+              }
+            >
+              {reels.map((reel) => (
+                <MarqueeVideoCard
+                  key={`${copy}-${reel.id}`}
+                  reel={reel}
+                />
+              ))}
+            </div>
+          )
+        )}
       </div>
     </div>
   );
 }
 
-/* COMPLETE VIDEO PORTFOLIO */
+/* =====================================================
+   COMPLETE VIDEO PORTFOLIO
+   ===================================================== */
 
 export function ProjectsMarquee() {
   return (
-    <section id="projects" className={styles.projectsSection}>
+    <section
+      id="projects"
+      className={styles.projectsSection}
+    >
       <div className={styles.projectsHeading}>
         <div>
           <p className={styles.eyebrow}>
@@ -559,7 +617,10 @@ export function ProjectsMarquee() {
       </div>
 
       <div className={styles.marqueeRows}>
-        <MarqueeRow reels={portfolioReels} direction="left" />
+        <MarqueeRow
+          reels={portfolioReels}
+          direction="left"
+        />
 
         <MarqueeRow
           reels={[...portfolioReels].reverse()}
@@ -568,8 +629,11 @@ export function ProjectsMarquee() {
       </div>
 
       <div className={styles.projectsFooter}>
-        <span>MADE TO BE WATCHED. CREATED TO BE SHARED.</span>
+        <span>
+          MADE TO BE WATCHED. CREATED TO BE SHARED.
+        </span>
       </div>
     </section>
   );
 }
+
