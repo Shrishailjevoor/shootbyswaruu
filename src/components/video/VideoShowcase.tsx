@@ -258,7 +258,7 @@ export function HeroReelCarousel({
                 }}
                 className={styles.fanVideo}
                 src={reel.src}
-                poster={getPoster(reel.src)}
+                poster="CinematicShootbySwaruuLogo.png"
                 autoPlay
                 muted
                 loop
@@ -462,7 +462,7 @@ function MarqueeVideoCard({
         ref={videoRef}
         className={styles.marqueeVideo}
         src={reel.src}
-        poster={getPoster(reel.src)}
+        poster="CinematicShootbySwaruuLogo.png"
         muted
         playsInline
         preload="metadata"
