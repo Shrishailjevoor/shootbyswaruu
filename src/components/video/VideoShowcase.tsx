@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type SyntheticEvent,
 } from "react";
 
 import {
@@ -29,12 +30,30 @@ type Reel = {
 
 const PREVIEW_START_SECONDS = 3;
 
-/* THUMBNAIL PATH */
+const VIDEO_POSTER = "/CinematicShootbySwaruuLogo.png";
 
-function getPoster(src: string) {
-  return src
-    .replace("/videos/", "/posters/")
-    .replace(/\.mp4$/, ".webp");
+/* =====================================================
+   BRANDED VIDEO LOADING OVERLAY
+   ===================================================== */
+
+function VideoLoadingOverlay({
+  visible,
+}: {
+  visible: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`${styles.videoLoadingOverlay} ${
+        visible
+          ? styles.videoLoadingVisible
+          : styles.videoLoadingHidden
+      }`}
+      style={{
+        backgroundImage: `url("${VIDEO_POSTER}")`,
+      }}
+    />
+  );
 }
 
 /* =====================================================
@@ -122,7 +141,9 @@ const allReels: Reel[] = [
   },
 ];
 
-/* FEATURED VIDEO SELECTION */
+/* =====================================================
+   FEATURED VIDEO SELECTION
+   ===================================================== */
 
 const featuredReelIds = ["01", "03", "04", "05", "12"];
 
@@ -151,7 +172,6 @@ function getPositionClass(slot: number) {
 
 /* =====================================================
    FEATURED FIVE-CARD CAROUSEL
-   ALL FIVE VIDEOS PLAY SIMULTANEOUSLY
    ===================================================== */
 
 type HeroReelCarouselProps = {
@@ -167,7 +187,29 @@ export function HeroReelCarousel({
 }: HeroReelCarouselProps) {
   const [muted, setMuted] = useState(true);
 
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [playingVideos, setPlayingVideos] = useState<
+    Record<string, boolean>
+  >({});
+
+  const videoRefs = useRef<
+    (HTMLVideoElement | null)[]
+  >([]);
+
+  const updateVideoState = useCallback(
+    (id: string, playing: boolean) => {
+      setPlayingVideos((previous) => {
+        if (previous[id] === playing) {
+          return previous;
+        }
+
+        return {
+          ...previous,
+          [id]: playing,
+        };
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     if (featuredReels.length !== 5) return;
@@ -178,14 +220,17 @@ export function HeroReelCarousel({
       video.muted = index !== activeIndex || muted;
 
       video.play()?.catch(() => {
-        // Browser autoplay policy.
+        updateVideoState(
+          featuredReels[index].id,
+          false
+        );
       });
     });
 
     const timer = window.setTimeout(onNext, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex, muted, onNext]);
+  }, [activeIndex, muted, onNext, updateVideoState]);
 
   if (featuredReels.length !== 5) {
     return (
@@ -249,7 +294,9 @@ export function HeroReelCarousel({
 
           return (
             <article
-              className={`${styles.fanCard} ${getPositionClass(slot)}`}
+              className={`${styles.fanCard} ${getPositionClass(
+                slot
+              )}`}
               key={reel.id}
             >
               <video
@@ -258,17 +305,50 @@ export function HeroReelCarousel({
                 }}
                 className={styles.fanVideo}
                 src={reel.src}
-                poster="CinematicShootbySwaruuLogo.png"
+                poster={VIDEO_POSTER}
                 autoPlay
-                muted
+                muted={!isActive || muted}
                 loop
                 playsInline
                 preload="auto"
+                onLoadStart={() =>
+                  updateVideoState(reel.id, false)
+                }
+                onWaiting={() =>
+                  updateVideoState(reel.id, false)
+                }
+                onSeeking={() =>
+                  updateVideoState(reel.id, false)
+                }
+                onPause={() =>
+                  updateVideoState(reel.id, false)
+                }
+                onError={() =>
+                  updateVideoState(reel.id, false)
+                }
+                onPlaying={() =>
+                  updateVideoState(reel.id, true)
+                }
+                onTimeUpdate={(
+                  event: SyntheticEvent<HTMLVideoElement>
+                ) => {
+                  const video = event.currentTarget;
+
+                  if (
+                    !video.paused &&
+                    !video.seeking &&
+                    video.readyState >= 3
+                  ) {
+                    updateVideoState(reel.id, true);
+                  }
+                }}
+              />
+
+              <VideoLoadingOverlay
+                visible={!playingVideos[reel.id]}
               />
 
               <div className={styles.fanGradient} />
-
-              
 
               <div className={styles.fanInfo}>
                 <span>{reel.category}</span>
@@ -280,7 +360,9 @@ export function HeroReelCarousel({
                 <button
                   type="button"
                   className={styles.cardMuteButton}
-                  onClick={() => setMuted((value) => !value)}
+                  onClick={() =>
+                    setMuted((value) => !value)
+                  }
                   aria-label={
                     muted
                       ? "Unmute centre video"
@@ -340,7 +422,6 @@ export function HeroReelCarousel({
 
 /* =====================================================
    LOWER MARQUEE VIDEO CARD
-   ORIGINAL PLAYBACK BEHAVIOUR
    ===================================================== */
 
 type MarqueeVideoCardProps = {
@@ -351,9 +432,12 @@ function MarqueeVideoCard({
   reel,
 }: MarqueeVideoCardProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
   const isVisibleRef = useRef(false);
   const isPlayingRef = useRef(false);
   const isStartingRef = useRef(false);
+
+  const [showPoster, setShowPoster] = useState(true);
 
   const startVideo = useCallback(() => {
     const video = videoRef.current;
@@ -363,7 +447,9 @@ function MarqueeVideoCard({
     if (
       isPlayingRef.current ||
       isStartingRef.current
-    ) return;
+    ) {
+      return;
+    }
 
     if (video.readyState < 1) return;
 
@@ -377,24 +463,36 @@ function MarqueeVideoCard({
         : 0;
 
     const playNow = () => {
-      isStartingRef.current = false;
-
-      if (!isVisibleRef.current) return;
+      if (!isVisibleRef.current) {
+        isStartingRef.current = false;
+        return;
+      }
 
       video
         .play()
         .then(() => {
+          isStartingRef.current = false;
+
+          if (!isVisibleRef.current) {
+            video.pause();
+            isPlayingRef.current = false;
+            return;
+          }
+
           isPlayingRef.current = true;
         })
         .catch(() => {
           isPlayingRef.current = false;
           isStartingRef.current = false;
+          setShowPoster(true);
         });
     };
 
     if (
       Math.abs(video.currentTime - targetTime) > 0.15
     ) {
+      setShowPoster(true);
+
       video.addEventListener(
         "seeked",
         playNow,
@@ -433,6 +531,8 @@ function MarqueeVideoCard({
 
             isPlayingRef.current = false;
             isStartingRef.current = false;
+
+            setShowPoster(true);
           }
         });
       },
@@ -451,6 +551,8 @@ function MarqueeVideoCard({
     isPlayingRef.current = false;
     isStartingRef.current = false;
 
+    setShowPoster(true);
+
     if (isVisibleRef.current) {
       startVideo();
     }
@@ -462,14 +564,43 @@ function MarqueeVideoCard({
         ref={videoRef}
         className={styles.marqueeVideo}
         src={reel.src}
-        poster="CinematicShootbySwaruuLogo.png"
+        poster={VIDEO_POSTER}
         muted
         playsInline
         preload="metadata"
         onLoadedMetadata={startVideo}
         onCanPlay={startVideo}
         onEnded={handleEnded}
+        onLoadStart={() => setShowPoster(true)}
+        onWaiting={() => setShowPoster(true)}
+        onSeeking={() => setShowPoster(true)}
+        onPause={() => {
+          isPlayingRef.current = false;
+          setShowPoster(true);
+        }}
+        onError={() => {
+          isPlayingRef.current = false;
+          isStartingRef.current = false;
+          setShowPoster(true);
+        }}
+        onPlaying={() => {
+          isPlayingRef.current = true;
+          setShowPoster(false);
+        }}
+        onTimeUpdate={(event) => {
+          const video = event.currentTarget;
+
+          if (
+            !video.paused &&
+            !video.seeking &&
+            video.readyState >= 3
+          ) {
+            setShowPoster(false);
+          }
+        }}
       />
+
+      <VideoLoadingOverlay visible={showPoster} />
 
       <div className={styles.marqueeOverlay} />
 
@@ -483,7 +614,6 @@ function MarqueeVideoCard({
 
 /* =====================================================
    INFINITE MARQUEE
-   ORIGINAL ANIMATION AND SCROLLING
    ===================================================== */
 
 type MarqueeRowProps = {
@@ -636,4 +766,3 @@ export function ProjectsMarquee() {
     </section>
   );
 }
-

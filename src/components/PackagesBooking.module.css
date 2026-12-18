@@ -1109,3 +1109,107 @@
   z-index: 99999;
   inset: 0;
 }
+/* =====================================================
+   BRANDED VIDEO LOADING AND BUFFERING OVERLAY
+   ===================================================== */
+
+.fanCard,
+.marqueeCard {
+  isolation: isolate;
+  background-color: #000;
+  background-image: url("/CinematicShootbySwaruuLogo.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Keep video underneath the loading overlay */
+
+.fanVideo,
+.marqueeVideo {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Independent branded thumbnail */
+
+.videoLoadingOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  width: 100%;
+  height: 100%;
+
+  background-color: #000;
+  background-image: url("/CinematicShootbySwaruuLogo.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  border-radius: inherit;
+  pointer-events: none;
+
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  will-change: opacity;
+}
+
+/* Display immediately when loading or buffering */
+
+.videoLoadingVisible {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* Fade away when video playback starts */
+
+.videoLoadingHidden {
+  opacity: 0;
+  visibility: hidden;
+
+  transition:
+    opacity 350ms ease,
+    visibility 0s linear 350ms;
+}
+
+/* Preserve existing text and gradient layers */
+
+.fanGradient,
+.marqueeOverlay {
+  z-index: 2;
+}
+
+.fanInfo,
+.marqueeInfo {
+  z-index: 3;
+}
+
+.cardMuteButton {
+  z-index: 4;
+}
+
+/* Safari and mobile rendering */
+
+@supports (-webkit-touch-callout: none) {
+  .videoLoadingOverlay {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .videoLoadingOverlay {
+    transition: none !important;
+  }
+}

@@ -51,16 +51,20 @@ export default function Home() {
       {/* NAVIGATION */}
       <header className={styles.header}>
         <div className={`${styles.navbar} container`}>
-          <a href="#top" className={styles.brand}>
-            <span className={styles.brandIcon}>S.</span>
+        <a
+  href="/admin/billing"
+  className={styles.brand}
+  aria-label="Admin Login"
+>
+  <span className={styles.brandIcon}>S.</span>
 
-            <span>
-              <strong>
-                SHOOT BY SWARUU<span>.</span>
-              </strong>
-              <small>INSTANT VIDEO CREATION STUDIO</small>
-            </span>
-          </a>
+  <span>
+    <strong>
+      SHOOT BY SWARUU<span>.</span>
+    </strong>
+    <small>INSTANT VIDEO CREATION STUDIO</small>
+  </span>
+</a>
 
           <nav className={styles.desktopNav}>
             {navigation.map((item) => (

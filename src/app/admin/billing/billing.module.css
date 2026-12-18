@@ -1,0 +1,542 @@
+
+.dashboard,
+.loginPage {
+  --billing-bg: #0b0b0d;
+  --billing-panel: #141416;
+  --billing-border: #29292d;
+  --billing-red: #e5232d;
+  --billing-text: #f5f5f5;
+  --billing-muted: #929298;
+
+  box-sizing: border-box;
+  min-height: 100vh;
+  background: var(--billing-bg);
+  color: var(--billing-text);
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+}
+
+.dashboard *,
+.loginPage * {
+  box-sizing: border-box;
+}
+
+.dashboard {
+  padding: 32px;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.brand span {
+  color: var(--billing-red);
+}
+
+.eyebrow {
+  color: var(--billing-muted);
+  letter-spacing: 3px;
+  font-size: 10px;
+  margin: 7px 0 0;
+}
+
+.muted {
+  color: var(--billing-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+
+.primary,
+.secondary,
+.addButton,
+.exportBottom,
+.modeSwitch button,
+.removeButton {
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease,
+              border-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.primary,
+.exportBottom {
+  color: #ffffff;
+  background: var(--billing-red);
+  border: 1px solid var(--billing-red);
+  padding: 12px 21px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.primary:hover,
+.exportBottom:hover {
+  background: #bb1720;
+  border-color: #bb1720;
+}
+
+.secondary {
+  background: #1a1a1d;
+  border: 1px solid var(--billing-border);
+  color: #eeeeee;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.secondary:hover {
+  background: #29292d;
+  border-color: #555;
+}
+
+/* Private login screen */
+
+.loginPage {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  background: #141416;
+  border: 1px solid var(--billing-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+.loginCard h1 {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 36px 0 0;
+  color: #ffffff;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin-top: 26px;
+}
+
+.loginForm button {
+  margin-top: 8px;
+  min-height: 46px;
+}
+
+.loginFooter {
+  font-size: 11px;
+  color: var(--billing-muted);
+  text-align: center;
+  margin: 24px 0 0;
+}
+
+.error,
+.errorBanner {
+  background: rgba(229, 35, 45, 0.1);
+  border: 1px solid rgba(229, 35, 45, 0.5);
+  color: #ff9398;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.errorBanner {
+  margin: 12px 0 20px;
+}
+
+/* Dashboard header */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--billing-border);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.toolbar h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -1px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Invoice / quotation switch */
+
+.modeSwitch {
+  display: flex;
+  width: fit-content;
+  padding: 5px;
+  gap: 5px;
+  background: #18181b;
+  border: 1px solid var(--billing-border);
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.modeSwitch button {
+  background: transparent;
+  border: 0;
+  padding: 11px 28px;
+  border-radius: 7px;
+  color: #999;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modeSwitch button.activeMode {
+  background: var(--billing-red);
+  color: #ffffff;
+}
+
+/* Main workspace */
+
+.workspace {
+  display: grid;
+  grid-template-columns:
+    minmax(340px, 0.85fr)
+    minmax(0, 1.25fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.panel {
+  background: var(--billing-panel);
+  border: 1px solid var(--billing-border);
+  border-radius: 13px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.panel h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 3px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--billing-border);
+}
+
+.panel label,
+.loginForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b8b8be;
+}
+
+.panel input,
+.panel textarea,
+.panel select,
+.loginForm input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: #0d0d0f;
+  border: 1px solid #323237;
+  border-radius: 7px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.panel input:focus,
+.panel textarea:focus,
+.panel select:focus,
+.loginForm input:focus {
+  border-color: var(--billing-red);
+}
+
+.panel input::placeholder,
+.panel textarea::placeholder {
+  color: #65656c;
+}
+
+.panel textarea {
+  resize: vertical;
+  min-height: 68px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Service cards */
+
+.serviceRow {
+  border: 1px solid #303035;
+  background: #101012;
+  padding: 15px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.serviceHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #aaaaaf;
+}
+
+.removeButton {
+  background: transparent;
+  color: #f06a72;
+  border: none;
+  font-size: 11px;
+  padding: 4px;
+}
+
+.removeButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.removeButton:not(:disabled):hover {
+  color: #ffffff;
+}
+
+.lineTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #29292d;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.lineTotal strong {
+  color: #ffffff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.addButton {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed #56565d;
+  border-radius: 8px;
+  color: #dddddd;
+  padding: 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.addButton:hover {
+  border-color: var(--billing-red);
+  color: var(--billing-red);
+}
+
+/* Payment summary */
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #09090a;
+  border: 1px solid #303035;
+  border-radius: 9px;
+  color: #aaaaaf;
+  font-size: 12px;
+}
+
+.summary strong {
+  color: #fff;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary strong:last-child {
+  color: #ff626b;
+}
+
+/* Live document preview */
+
+.previewColumn {
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+}
+
+.previewLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #99999f;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  margin-bottom: 13px;
+}
+
+.previewLabel span {
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+.paperWrapper {
+  background: #ffffff;
+  border-radius: 5px;
+  overflow: auto;
+  color-scheme: light;
+  box-shadow: 0 12px 45px rgba(0, 0, 0, 0.3);
+}
+
+.paperWrapper :global(.sbs-paper) {
+  min-width: 530px;
+  min-height: 760px;
+}
+
+.exportBottom {
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.previewHint {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #929298;
+  margin: 11px 0;
+}
+
+/* Responsive design */
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    max-width: 800px;
+  }
+
+  .previewColumn {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    padding: 18px;
+  }
+
+  .loginCard {
+    padding: 26px;
+  }
+
+  .brand {
+    font-size: 18px;
+    letter-spacing: 0.7px;
+  }
+
+  .eyebrow {
+    letter-spacing: 1.5px;
+    font-size: 9px;
+  }
+
+  .topbar {
+    padding-bottom: 18px;
+    margin-bottom: 23px;
+  }
+
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbar h1 {
+    font-size: 26px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .modeSwitch {
+    width: 100%;
+  }
+
+  .modeSwitch button {
+    flex: 1;
+    padding: 12px;
+  }
+
+  .fieldGrid {
+    gap: 10px;
+  }
+
+  .panel input,
+  .panel select,
+  .panel textarea,
+  .loginForm input {
+    font-size: 16px;
+  }
+
+  .summary strong {
+    font-size: 14px;
+  }
+
+  .paperWrapper :global(.sbs-paper) {
+    min-width: 530px;
+  }
+}
